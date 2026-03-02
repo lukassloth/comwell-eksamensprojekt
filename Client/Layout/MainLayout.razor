@@ -1,0 +1,64 @@
+﻿@using Core;
+@inherits LayoutComponentBase
+
+@inject IAuth AuthService;
+@inject NavigationManager navMan;
+
+
+<CascadingValue Value="_currentUser">
+    <div class="page">
+        @if (_currentUser != null)
+        {
+            <div class="sidebar">
+                <NavMenu/>
+            </div>
+        }
+        <main>
+            <div class="top-row">
+                <div class="top-row-left">
+                    <div class="tab-navigation">
+                    </div>
+                </div>
+                <div class="top-row-right">
+                    <div class="user-profile">
+                        @if (_currentUser != null)
+                        {
+                            <div @onclick="@(() => NavigateToMinSide(_currentUser.Id))" class="intialer" style="cursor: pointer">
+                                @(
+                                (!string.IsNullOrEmpty(_currentUser.FirstName) ? _currentUser.FirstName.Substring(0, 1) : "")
+                                + (!string.IsNullOrEmpty(_currentUser.LastName) ? _currentUser.LastName.Substring(0, 1) : "")
+                                )
+                            </div>
+                        }
+                    </div>
+                </div>
+            </div>
+
+            <article class="content">
+                @Body
+            </article>
+        </main>
+    </div>
+</CascadingValue>
+@code
+{
+    
+    private BrugerLoginDTO _currentUser;
+
+
+    protected override async Task OnInitializedAsync()
+    {
+        _currentUser = await AuthService.GetBruger();
+        if (_currentUser == null)
+        {
+            return;
+        }
+
+        StateHasChanged();
+    }
+
+    private async Task NavigateToMinSide(int currentUserId)
+    {
+        navMan.NavigateTo($"/minprofil/{currentUserId}");
+    }
+}

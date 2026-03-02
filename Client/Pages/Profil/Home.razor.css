@@ -1,0 +1,126 @@
+﻿.page-title {
+    font-size: 3rem;
+    font-weight: 700;
+    color: #152238;
+    margin-bottom: 2rem;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+}
+
+.table-container {
+    height: 300px;
+    overflow-y: auto;
+    border: 1px solid #dee2e6;
+}
+
+.table-container .table {
+    margin-bottom: 0;
+}
+
+.table-container thead {
+    position: sticky;
+    top: 0;
+    background-color: #152238;
+    color: white;
+    z-index: 10;
+}
+
+th{
+    background: #152238;
+    color: #ffffff;
+}
+
+
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr); 
+    gap: 1.75rem;
+    width: 100%;
+    max-width: 1200px; 
+    margin: 0 auto; 
+}
+
+
+.dashboard-card {
+    background-color: #fff;
+    border-radius: 12px;
+    border: 1.5px solid #d1d5db; 
+    box-shadow: 0 6px 12px rgba(0,0,0,0.08);
+    padding: 1.5rem 2rem;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    transition: box-shadow 0.3s ease;
+    min-height: 200px;
+    color: #374151;
+}
+
+.dashboard-card:hover {
+    box-shadow: 0 12px 24px rgba(0,0,0,0.12);
+}
+
+.card-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #000000;
+    margin-bottom: 0.75rem;
+}
+
+
+.dashboard-card p {
+    font-size: 1.1rem;
+    line-height: 1.5;
+    color: #4b5563; 
+    margin-top: 0;
+}
+
+
+.list-reset {
+    list-style-type: none;
+    padding-left: 0;
+    margin-top: 1rem;
+}
+
+.list-reset li {
+    margin-bottom: 0.6rem;
+    font-size: 1rem;
+    color: #374151;
+}
+
+
+.btn-approve {
+    background-color: #152238;
+    border: none;
+    border-radius: 6px;
+    color: white;
+    padding: 0.4rem 1rem;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: background-color 0.25s ease;
+}
+
+.btn-approve:hover {
+    background-color: #2e5984;
+}
+
+button{
+    background-color: #152238;
+    border: none;
+    border-radius: 6px;
+    color: white;
+}
+
+
+@media (max-width: 768px) {
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .dashboard-card {
+        min-height: auto;
+        padding: 1rem 1.25rem;
+    }
+
+    .page-title {
+        font-size: 2.25rem;
+    }
+}

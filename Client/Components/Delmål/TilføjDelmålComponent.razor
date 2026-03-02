@@ -1,0 +1,256 @@
+﻿@inject IGoal IGoalService;
+@using Core;
+
+    <ModalDialog @ref="ModalRef" Title="Tilføj yderligere mål til elevens plan">
+    <EditForm Model="tilføjDelmål" class="row p-3" OnValidSubmit="OnSubmit">
+        <DataAnnotationsValidator/>
+        <ValidationSummary/>
+        <div class="row justify-content-center">
+            <span style="color: red">@_errorMessage</span>
+            <div class="col-md-6 mb-3">
+                <label for="Type">Type:</label>
+                <InputSelect class="form-select" @bind-Value="tilføjDelmål.Type">
+                    @if (ShowSchoolSection)
+                    {
+                        @foreach (var t in _Måltyper)
+                        {
+                            <option value="@t">@t</option>
+                        }
+                    }
+                    else
+                    {
+                        var firstDelmål = _Måltyper.FirstOrDefault(t => t == "Delmål");
+                        if (firstDelmål != null)
+                        {
+                            <option value="@firstDelmål">@firstDelmål</option>
+                        }
+                    }
+                </InputSelect>
+            </div>
+        </div>
+
+        @if (tilføjDelmål.Type == "Delmål")
+        {
+            <div class="row justify-content-center">
+                <div class="col-md-6 mb-3">
+                    <label for="Semester">Semester:</label>
+                    <InputSelect class="form-select" @bind-Value="selectedSemester">
+                        @foreach (var yy in _År)
+                        {
+                            <option value="@yy">@yy</option>
+                        }
+                    </InputSelect>
+                </div>
+            </div>
+            <div class="row justify-content-center">
+                <div class="col-md-6 mb-3">
+                    <label for="Forløb">Forløb:</label>
+                    <InputSelect class="form-select" @bind-Value="tilføjDelmål.ForløbId">
+                        <option value="0" disabled selected hidden>Vælg forløb</option>
+                        @if (ElevPlan?.Forløbs != null)
+                        {
+                            @foreach (var e in ElevPlan.Forløbs.Where((g => g.Semester == selectedSemester && g.Title != "Skoleforløb" && g.Title != "Interne Kurser")))
+                            {
+                                <option value="@e.Id">@e.Title</option>
+                            }
+                        }
+                    </InputSelect>
+                </div>
+            </div>
+            <div class="row justify-content-center">
+                <div class="col-md-6 mb-3">
+                    <label for="Titel">Titel:</label>
+                    <InputText id="Titel" @bind-Value="tilføjDelmål.Title" placeholder="Titel..." class="form-control"/>
+                </div>
+            </div>
+            <div class="row justify-content-center">
+                <div class="col-md-6 mb-3">
+                    <label for="Beskrivelse">Beskrivelse:</label>
+                    <InputTextArea id="Beskrivelse" @bind-Value="tilføjDelmål.Description" class="form-control"/>
+                </div>
+            </div>
+            <div class="row justify-content-center">
+                <div class="col-md-6 mb-3">
+                    <button class="btn btn-primary" type="submit">Tilføj</button>
+                </div>
+            </div>
+        }
+        @if (ShowSchoolSection == true)
+        {
+            if (tilføjDelmål.Type == "Skoleforløb")
+            {
+                <div class="row justify-content-center">
+                    <div class="col-md-6 mb-3">
+                        <label for="Semester">Semester:</label>
+                        <InputSelect class="form-select" @bind-Value="selectedSemester">
+                            @foreach (var yy in _År)
+                            {
+                                <option value="@yy">@yy</option>
+                            }
+                        </InputSelect>
+                    </div>
+                </div>
+
+                <div class="row justify-content-center">
+                    <div class="col-md-6 mb-3">
+                        <label for="Semester">Skolenavn:</label>
+                        <InputSelect class="form-select" @bind-Value="tilføjDelmål.SkoleNavn">
+                            @foreach (var skole in _Skoler)
+                            {
+                                <option value="@skole">@skole</option>
+                            }
+                        </InputSelect>
+                    </div>
+                </div>
+            
+                <div class="row justify-content-center">
+                    <div class="col-md-6 mb-3">
+                        <label for="StartDate">Startdato:</label>
+                        <InputDate id="StartDate" class="form-control" @bind-Value="tilføjDelmål.StartDate" />
+                    </div>
+                </div>
+                <div class="row justify-content-center">
+                    <div class="col-md-6 mb-3">
+                        <label for="EndDate">Slutdato:</label>
+                        <InputDate id="EndDate" class="form-control" @bind-Value="tilføjDelmål.EndDate" />
+                    </div>
+                </div>
+
+                <div class="row justify-content-center">
+                    <div class="col-md-6 mb-3">
+                        <button class="btn btn-primary" type="submit">Tilføj</button>
+                    </div>
+                </div>
+            }
+        }
+       
+
+    </EditForm>
+</ModalDialog>
+
+@code {
+    private Goal tilføjDelmål = new();
+
+    private ModalDialog? ModalRef;
+
+    [Parameter] public EventCallback<Goal> OnGoalAdded { get; set; }
+
+    [Parameter] public int StudentId { get; set; }
+
+    [Parameter] public Plan? ElevPlan { get; set; }
+    
+    [Parameter] public bool ShowSchoolSection { get; set; } = false;
+
+    [Parameter] public bool WorkInMemory { get; set; } = false;
+    
+    //Arrays til vores input form
+    private string[] _Skoler = { "Kold Kollege", "EUX Kronjylland", "Hansted Kokkeskole" };
+    private string[] _Måltyper = { "Delmål", "Skoleforløb" };
+    private string[] _År = { "År 1", "År 2", "År 3" };
+    
+    //Valgt semester 
+    private string selectedSemester;
+    
+    //Error message
+    private string _errorMessage;
+
+    public void Open()
+    {
+        tilføjDelmål = new Goal();
+        tilføjDelmål.Type = _Måltyper[0];
+        if (_År != null && _År.Length > 0)
+        {
+            selectedSemester = _År[0];
+        }
+        
+        if (_Skoler != null && _Skoler.Length > 0)
+        {
+            tilføjDelmål.SkoleNavn = _Skoler[0];
+        }
+
+        tilføjDelmål.ForløbId = 0;
+        ModalRef?.Open();
+        StateHasChanged();
+    }
+
+    private async Task OnSubmit()
+    {
+        if (ElevPlan == null) return;
+
+        tilføjDelmål.PlanId = ElevPlan.Id;
+
+        if (WorkInMemory)
+        {
+
+            _errorMessage = null;
+
+            if (tilføjDelmål.ForløbId == 0)
+            {
+                _errorMessage = "Venligst vælg et forløb";
+            }
+
+            if (string.IsNullOrWhiteSpace(tilføjDelmål.Description))
+            {
+                _errorMessage = "Venligst udfyld en beskrivelse";
+            }
+
+            if (string.IsNullOrWhiteSpace(tilføjDelmål.Title))
+            {
+                _errorMessage = "Venligst udfyld en titel";
+            }
+
+            if (!string.IsNullOrWhiteSpace(_errorMessage))
+            {
+                StateHasChanged();
+                return;
+            }
+            
+            
+            await OnGoalAdded.InvokeAsync(tilføjDelmål);
+            ModalRef.Close();
+        }
+        else
+        {
+            if (tilføjDelmål.Type == "Skoleforløb")
+            {
+                var skoleForløb = ElevPlan.Forløbs
+                    .FirstOrDefault(f => f.Title == "Skoleforløb"
+                                         && f.Semester == selectedSemester);
+
+                tilføjDelmål.Title = "";
+                tilføjDelmål.Description = "";
+                tilføjDelmål.ForløbId = skoleForløb.Id;
+
+                try
+                {
+                    await IGoalService.UpdateSkole(tilføjDelmål, StudentId);
+                    ModalRef.Close();
+                    StateHasChanged();
+
+                }
+                catch (Exception e)
+                {
+                    _errorMessage = e.Message;
+                }
+            }   
+            else if (tilføjDelmål.Type == "Delmål")
+            {
+                try
+                {
+                    await IGoalService.AddGoal(tilføjDelmål, StudentId);
+                    await OnGoalAdded.InvokeAsync(tilføjDelmål);
+                    ModalRef?.Close();
+                    StateHasChanged();
+                }
+                catch (Exception e)
+                {
+                    _errorMessage = e.Message;
+                    StateHasChanged();
+                    return;
+                }
+            }
+        }
+    }
+    
+    }
+
